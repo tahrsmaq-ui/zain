@@ -23,7 +23,7 @@
 
     .header {
       position: relative;
-      background-image: url('images/logob.jpg'); /* صورة الخلفية المخصصة */
+      background-image: url('images/logob.jpg');
       background-size: cover;
       background-position: center;
       text-align: center;
@@ -33,7 +33,6 @@
       overflow: hidden;
     }
 
-    /* طبقة تظليل فوق صورة الخلفية لضمان وضوح النصوص وقراءتها بسلاسة */
     .header::before {
       content: '';
       position: absolute;
@@ -45,7 +44,6 @@
       z-index: 1;
     }
 
-    /* لضمان بقاء اللوغو والنصوص فوق طبقة التظليل والصورة */
     .header .logo-wrapper,
     .header .banner-content {
       position: relative;
@@ -161,6 +159,7 @@
       justify-content: space-between;
       box-shadow: 0 4px 6px rgba(0,0,0,0.3);
     }
+
     .card-img-container {
       position: relative;
       width: 100%;
@@ -174,6 +173,7 @@
       display: block;
       object-fit: unset !important;
     }
+
     .price-badges {
       position: absolute;
       top: 10px;
@@ -244,6 +244,12 @@
 
     .add-to-cart-btn:hover {
       background-color: #e68a00;
+    }
+
+    .add-to-cart-btn.disabled-btn {
+      background-color: #475569 !important;
+      color: #94a3b8 !important;
+      cursor: not-allowed;
     }
 
     .quantity-controls {
@@ -412,7 +418,6 @@
       <i class="fab fa-whatsapp"></i> إرسال الطلب
     </a>
   </div>
-
   <script>
     let fullMenuData = [];
     let cart = {}; 
@@ -494,6 +499,9 @@
 
           const priceTryNum = parseFloat((item.price_try || item.price || '0').toString().replace(/[^0-9.]/g, '')) || 0;
           const priceSNum = parseFloat((item.price_syr || item.price_s || item.price_syp || '0').toString().replace(/[^0-9.]/g, '')) || 0;
+          
+          const availValue = (item.available || item['التوفر'] || 'متوفر').toString().trim().toLowerCase();
+          const isAvailable = !(availValue.includes('غير') || availValue === 'no' || availValue === '0');
 
           return {
             title: item.title || item['عنوان'] || '',
@@ -501,7 +509,8 @@
             price_s: priceSNum,
             category: item.category || 'shawarma-meals',
             description: item.description || '',
-            image: item.image || ''
+            image: item.image || '',
+            isAvailable: isAvailable
           };
         }).filter(item => item && item.title);
       } catch (e) {
@@ -547,6 +556,15 @@
 
     function renderCartButton(item, qty) {
       const titleEsc = encodeURIComponent(item.title);
+      
+      if (!item.isAvailable) {
+        return `
+          <button class="add-to-cart-btn disabled-btn" disabled>
+            <i class="fas fa-ban"></i> غير متوفر حالياً
+          </button>
+        `;
+      }
+
       if (qty === 0) {
         return `
           <button class="add-to-cart-btn" onclick="updateQty('${titleEsc}', 1)">
@@ -567,7 +585,7 @@
     function updateQty(titleEsc, newQty) {
       const title = decodeURIComponent(titleEsc);
       const item = fullMenuData.find(i => i.title === title);
-      if (!item) return;
+      if (!item || !item.isAvailable) return;
 
       if (newQty <= 0) {
         delete cart[title];
