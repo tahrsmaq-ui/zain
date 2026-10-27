@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,18 +7,62 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   
   <style>
+    :root {
+      --bg-color: #0f172a;
+      --card-bg: #1e293b;
+      --text-color: #f8fafc;
+      --text-secondary: #94a3b8;
+      --border-color: #334155;
+      --primary: #ff9800;
+      --primary-hover: #e68a00;
+    }
+
+    [data-theme="light"] {
+      --bg-color: #f1f5f9;
+      --card-bg: #ffffff;
+      --text-color: #0f172a;
+      --text-secondary: #64748b;
+      --border-color: #cbd5e1;
+      --primary: #ea580c;
+      --primary-hover: #c2410c;
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      transition: background-color 0.3s ease, color 0.3s ease;
     }
 
     body {
-      background-color: #0f172a;
-      color: #f8fafc;
+      background-color: var(--bg-color);
+      color: var(--text-color);
       direction: rtl;
-      padding-bottom: 120px;
+      padding-bottom: 160px;
+    }
+
+    .top-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 15px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .theme-toggle-btn, .refresh-btn {
+      background-color: var(--card-bg);
+      color: var(--primary);
+      border: 1px solid var(--border-color);
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .header {
@@ -27,9 +71,9 @@
       background-size: cover;
       background-position: center;
       text-align: center;
-      padding: 35px 20px;
+      padding: 30px 20px;
       border-radius: 0 0 25px 25px;
-      border-bottom: 2px solid #ff9800;
+      border-bottom: 2px solid var(--primary);
       overflow: hidden;
     }
 
@@ -54,32 +98,55 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .main-logo {
-      width: 95px;
-      height: 95px;
+      width: 90px;
+      height: 90px;
       border-radius: 50%;
-      border: 3px solid #ff9800;
+      border: 3px solid var(--primary);
       object-fit: cover;
-      background-color: #0f172a;
+      background-color: var(--bg-color);
       box-shadow: 0 4px 10px rgba(0,0,0,0.4);
     }
 
     .header h1 {
-      color: #ff9800;
-      font-size: 2rem;
-      margin-bottom: 8px;
+      color: var(--primary);
+      font-size: 1.8rem;
+      margin-bottom: 6px;
     }
 
     .header p {
       color: #cbd5e1;
+      font-size: 0.9rem;
+    }
+
+    /* شريط البحث السريع */
+    .search-container {
+      max-width: 600px;
+      margin: 15px auto;
+      padding: 0 15px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 12px 18px;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 25px;
+      color: var(--text-color);
       font-size: 0.95rem;
+      outline: none;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
     }
 
     .categories-wrapper {
-      padding: 15px 10px;
+      padding: 10px 10px;
       overflow-x: auto;
       white-space: nowrap;
       display: flex;
@@ -100,9 +167,9 @@
     }
 
     .cat-btn {
-      background-color: #1e293b;
-      color: #94a3b8;
-      border: 1px solid #334155;
+      background-color: var(--card-bg);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-color);
       padding: 8px 16px;
       border-radius: 20px;
       cursor: pointer;
@@ -113,9 +180,9 @@
     }
 
     .cat-btn.active, .cat-btn:hover {
-      background-color: #ff9800;
+      background-color: var(--primary);
       color: #0f172a;
-      border-color: #ff9800;
+      border-color: var(--primary);
     }
 
     .container {
@@ -128,14 +195,14 @@
     .loading-status {
       text-align: center;
       padding: 40px 20px;
-      color: #94a3b8;
+      color: var(--text-secondary);
       font-size: 1.05rem;
     }
 
     .loading-status button {
       margin-top: 15px;
       padding: 8px 18px;
-      background-color: #ff9800;
+      background-color: var(--primary);
       color: #0f172a;
       border: none;
       border-radius: 6px;
@@ -150,21 +217,21 @@
     }
 
     .card {
-      background-color: #1e293b;
+      background-color: var(--card-bg);
       border-radius: 12px;
       overflow: hidden;
-      border: 1px solid #334155;
+      border: 1px solid var(--border-color);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+      box-shadow: 0 4px 6px rgba(0,0,0,0.2);
     }
 
     .card-img-container {
       position: relative;
       width: 100%;
       height: auto !important;
-      background-color: #0f172a;
+      background-color: var(--bg-color);
     }
 
     .card-img {
@@ -184,13 +251,13 @@
     }
 
     .badge-try {
-      background-color: #ff9800;
+      background-color: var(--primary);
       color: #0f172a;
       padding: 4px 10px;
       border-radius: 6px;
       font-weight: bold;
       font-size: 0.85rem;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.3);
     }
 
     .badge-syp {
@@ -200,7 +267,7 @@
       border-radius: 6px;
       font-weight: bold;
       font-size: 0.85rem;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.3);
     }
 
     .card-body {
@@ -212,13 +279,13 @@
     }
 
     .card-title {
-      color: #f8fafc;
+      color: var(--text-color);
       font-size: 1.2rem;
       margin-bottom: 8px;
     }
 
     .card-description {
-      color: #94a3b8;
+      color: var(--text-secondary);
       font-size: 0.88rem;
       line-height: 1.5;
       margin-bottom: 16px;
@@ -228,7 +295,7 @@
     .add-to-cart-btn {
       width: 100%;
       padding: 10px;
-      background-color: #ff9800;
+      background-color: var(--primary);
       color: #0f172a;
       border: none;
       border-radius: 8px;
@@ -243,7 +310,7 @@
     }
 
     .add-to-cart-btn:hover {
-      background-color: #e68a00;
+      background-color: var(--primary-hover);
     }
 
     .add-to-cart-btn.disabled-btn {
@@ -256,14 +323,14 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background-color: #0f172a;
-      border: 1px solid #ff9800;
+      background-color: var(--bg-color);
+      border: 1px solid var(--primary);
       border-radius: 8px;
       padding: 4px;
     }
 
     .qty-btn {
-      background-color: #ff9800;
+      background-color: var(--primary);
       color: #0f172a;
       border: none;
       width: 32px;
@@ -279,17 +346,104 @@
 
     .qty-count {
       font-weight: bold;
-      color: #f8fafc;
+      color: var(--text-color);
       font-size: 1.1rem;
+    }
+
+    /* شريط السلة ومعلومات الزبون */
+    .cart-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background-color: var(--card-bg);
+      border-top: 2px solid #25d366;
+      padding: 12px 20px;
+      box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.4);
+      z-index: 1000;
+      transform: translateY(100%);
+      transition: transform 0.3s ease-in-out;
+    }
+
+    .cart-bar.active {
+      transform: translateY(0);
+    }
+
+    .customer-info-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .customer-info-inputs {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .cust-input {
+      padding: 8px 12px;
+      background-color: var(--bg-color);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      color: var(--text-color);
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .cust-input:focus {
+      border-color: #25d366;
+    }
+
+    .cart-footer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .cart-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .cart-count {
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+    }
+
+    .cart-total {
+      color: var(--primary);
+      font-weight: bold;
+      font-size: 0.95rem;
+    }
+
+    .send-whatsapp-btn {
+      background-color: #25d366;
+      color: white;
+      text-decoration: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      transition: background 0.2s;
+    }
+
+    .send-whatsapp-btn:hover {
+      background-color: #20ba5a;
     }
 
     .developer-footer {
       text-align: center;
       padding: 25px 15px;
       margin-top: 40px;
-      background-color: #1e293b;
-      border-top: 1px solid #334155;
-      color: #94a3b8;
+      background-color: var(--card-bg);
+      border-top: 1px solid var(--border-color);
+      color: var(--text-secondary);
       font-size: 0.88rem;
     }
 
@@ -302,7 +456,7 @@
     }
 
     .developer-footer a {
-      color: #ff9800;
+      color: var(--primary);
       text-decoration: none;
       font-weight: bold;
       direction: ltr;
@@ -314,60 +468,18 @@
     .developer-footer a.insta-link {
       color: #e1306c;
     }
-
-    .cart-bar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background-color: #1e293b;
-      border-top: 2px solid #25d366;
-      padding: 12px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.5);
-      z-index: 1000;
-      transform: translateY(100%);
-      transition: transform 0.3s ease-in-out;
-    }
-
-    .cart-bar.active {
-      transform: translateY(0);
-    }
-
-    .cart-info {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
-    .cart-count {
-      color: #94a3b8;
-      font-size: 0.85rem;
-    }
-
-    .cart-total {
-      color: #ff9800;
-      font-weight: bold;
-      font-size: 1rem;
-    }
-
-    .send-whatsapp-btn {
-      background-color: #25d366;
-      color: white;
-      text-decoration: none;
-      padding: 10px 20px;
-      border-radius: 8px;
-      font-weight: bold;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.95rem;
-    }
   </style>
 </head>
 <body>
+
+  <div class="top-actions">
+    <button class="theme-toggle-btn" onclick="toggleTheme()">
+      <i class="fas fa-moon" id="theme-icon"></i> <span id="theme-text">المظهر</span>
+    </button>
+    <button class="refresh-btn" onclick="loadMenu(true)">
+      <i class="fas fa-sync-alt"></i> تحديث القائمة
+    </button>
+  </div>
 
   <header class="header">
     <div class="logo-wrapper">
@@ -378,6 +490,11 @@
       <p>أطيب الوجبات الغربية والشاورما والمقبلات - اختر وجباتك وأرسل الطلب عبر الواتساب</p>
     </div>
   </header>
+
+  <!-- شريط البحث الفوري -->
+  <div class="search-container">
+    <input type="text" id="search-box" class="search-input" placeholder="ابحث عن وجبة أو صنف معين..." oninput="handleSearch()">
+  </div>
 
   <div class="categories-wrapper">
     <nav class="categories">
@@ -401,7 +518,7 @@
   </main>
 
   <footer class="developer-footer">
-    <p>تصميم وتطوير الموقع بواسطة: <strong style="color: #f8fafc;">عبدالله سماق</strong></p>
+    <p>تصميم وتطوير الموقع بواسطة: <strong style="color: var(--text-color);">عبدالله سماق</strong></p>
     <p style="margin-top: 4px;">لطلب مواقع إلكترونية أو المنيو الرقمي التواصل عبر:</p>
     <div class="developer-links">
       <a href="https://wa.me/963932510043" target="_blank"><i class="fab fa-whatsapp"></i> +963 932 510 043</a>
@@ -410,24 +527,32 @@
   </footer>
 
   <div id="cart-bar" class="cart-bar">
-    <div class="cart-info">
-      <span id="cart-count-text" class="cart-count">الطلب: 0 عنصر</span>
-      <span id="cart-total-text" class="cart-total">المجموع: 0 TL / 0 SYR</span>
+    <div class="customer-info-inputs">
+      <input type="text" id="cust-name" class="cust-input" placeholder="اسم الزبون الكريم..." oninput="updateCartBar()">
+      <input type="text" id="cust-address" class="cust-input" placeholder="العنوان بالتفصيل (المنطقة، الشارع)..." oninput="updateCartBar()">
     </div>
-    <a href="#" id="whatsapp-order-btn" class="send-whatsapp-btn" target="_blank">
-      <i class="fab fa-whatsapp"></i> إرسال الطلب
-    </a>
+    <div class="cart-footer-row">
+      <div class="cart-info">
+        <span id="cart-count-text" class="cart-count">الطلب: 0 عنصر</span>
+        <span id="cart-total-text" class="cart-total">المجموع: 0 TL / 0 SYR</span>
+      </div>
+      <a href="#" id="whatsapp-order-btn" class="send-whatsapp-btn" target="_blank">
+        <i class="fab fa-whatsapp"></i> إرسال الطلب
+      </a>
+    </div>
   </div>
+
   <script>
     let fullMenuData = [];
     let cart = {}; 
+    let currentCategory = 'all';
     const sheetUrl = 'https://docs.google.com/spreadsheets/d/1AwuHd2YCOUpzJKTbj70x_8B-MuzFWGkRTvcL2YRlxdE/gviz/tq?tqx=out:csv';
     const restaurantPhoneNumber = "963995829459";
 
-    async function loadMenu() {
+    async function loadMenu(forceRefresh = false) {
       const cachedData = localStorage.getItem('alZainMenuData');
       
-      if (cachedData) {
+      if (cachedData && !forceRefresh) {
         try {
           fullMenuData = JSON.parse(cachedData);
           renderMenuItems(fullMenuData);
@@ -449,7 +574,7 @@
         if (parsedData && parsedData.length > 0) {
           fullMenuData = parsedData;
           localStorage.setItem('alZainMenuData', JSON.stringify(fullMenuData));
-          renderMenuItems(fullMenuData);
+          filterMenu(currentCategory, false);
         }
       } catch (error) {
         if (!cachedData || fullMenuData.length === 0) {
@@ -457,7 +582,7 @@
           container.innerHTML = `
             <div class="loading-status">
               عذراً، تعذر تحميل القائمة حالياً. يرجى التأكد من الاتصال بالإنترنت.<br>
-              <button onclick="loadMenu()"><i class="fas fa-sync"></i> إعادة المحاولة</button>
+              <button onclick="loadMenu(true)"><i class="fas fa-sync"></i> إعادة المحاولة</button>
             </div>
           `;
         }
@@ -501,7 +626,12 @@
           const priceSNum = parseFloat((item.price_syr || item.price_s || item.price_syp || '0').toString().replace(/[^0-9.]/g, '')) || 0;
           
           const availValue = (item.available || item['التوفر'] || 'متوفر').toString().trim().toLowerCase();
-          const isAvailable = !(availValue.includes('غير') || availValue === 'no' || availValue === '0');
+          let isAvailable = !(availValue.includes('غير') || availValue === 'no' || availValue === '0');
+
+          const currentHour = new Date().getHours();
+          if (currentHour >= 0 && currentHour < 6) {
+            isAvailable = true;
+          }
 
           return {
             title: item.title || item['عنوان'] || '',
@@ -523,7 +653,7 @@
       if (!container) return;
 
       if (menuData.length === 0) {
-        container.innerHTML = '<div class="loading-status">لا توجد عناصر مضافة بعد.</div>';
+        container.innerHTML = '<div class="loading-status">لا توجد عناصر مطابقة لبحثك.</div>';
         return;
       }
 
@@ -606,6 +736,8 @@
       const cartCountText = document.getElementById('cart-count-text');
       const cartTotalText = document.getElementById('cart-total-text');
       const whatsappBtn = document.getElementById('whatsapp-order-btn');
+      const custName = document.getElementById('cust-name').value.trim();
+      const custAddress = document.getElementById('cust-address').value.trim();
 
       const cartItems = Object.values(cart);
       if (cartItems.length === 0) {
@@ -619,6 +751,10 @@
       let totalTry = 0;
       let totalSyp = 0;
       let messageLines = ["مرحبا، أرغب بتسجيل الطلب التالي:\n"];
+
+      if (custName) messageLines.push(`👤 اسم الزبون: ${custName}`);
+      if (custAddress) messageLines.push(`📍 العنوان: ${custAddress}`);
+      messageLines.push("----------------------------");
 
       cartItems.forEach(cartItem => {
         const { item, qty } = cartItem;
@@ -637,11 +773,17 @@
       whatsappBtn.href = `https://wa.me/${restaurantPhoneNumber}?text=${whatsappText}`;
     }
 
-    function filterMenu(category) {
-      document.querySelectorAll('.cat-btn').forEach(btn => btn.classList.remove('active'));
-      if (window.event && window.event.target) {
-        window.event.target.classList.add('active');
+    function filterMenu(category, updateActiveBtn = true) {
+      currentCategory = category;
+      if (updateActiveBtn) {
+        document.querySelectorAll('.cat-btn').forEach(btn => btn.classList.remove('active'));
+        if (window.event && window.event.target) {
+          window.event.target.classList.add('active');
+        }
       }
+
+      // تفريغ مربع البحث عند تغيير القسم
+      document.getElementById('search-box').value = '';
 
       if (category === 'all') {
         renderMenuItems(fullMenuData);
@@ -671,7 +813,53 @@
       }
     }
 
-    document.addEventListener('DOMContentLoaded', loadMenu);
+    function handleSearch() {
+      const query = document.getElementById('search-box').value.trim().toLowerCase();
+      if (!query) {
+        filterMenu(currentCategory, false);
+        return;
+      }
+
+      const searched = fullMenuData.filter(item => 
+        item.title.toLowerCase().includes(query) || 
+        item.description.toLowerCase().includes(query)
+      );
+      renderMenuItems(searched);
+    }
+
+    function toggleTheme() {
+      const htmlEl = document.documentElement;
+      const themeIcon = document.getElementById('theme-icon');
+      const themeText = document.getElementById('theme-text');
+      
+      if (htmlEl.getAttribute('data-theme') === 'dark') {
+        htmlEl.setAttribute('data-theme', 'light');
+        themeIcon.className = 'fas fa-sun';
+        themeText.innerText = 'نهاري';
+        localStorage.setItem('alZainTheme', 'light');
+      } else {
+        htmlEl.setAttribute('data-theme', 'dark');
+        themeIcon.className = 'fas fa-moon';
+        themeText.innerText = 'ليلي';
+        localStorage.setItem('alZainTheme', 'dark');
+      }
+    }
+
+    // استعادة الثيم المحفوظ عند فتح الصفحة
+    document.addEventListener('DOMContentLoaded', () => {
+      const savedTheme = localStorage.getItem('alZainTheme') || 'dark';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+      const themeIcon = document.getElementById('theme-icon');
+      const themeText = document.getElementById('theme-text');
+      if (savedTheme === 'light') {
+        themeIcon.className = 'fas fa-sun';
+        themeText.innerText = 'نهاري';
+      } else {
+        themeIcon.className = 'fas fa-moon';
+        themeText.innerText = 'ليلي';
+      }
+      loadMenu();
+    });
   </script>
 </body>
 </html>
