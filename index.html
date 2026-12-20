@@ -122,7 +122,6 @@
       font-size: 0.9rem;
     }
 
-    /* شريط البحث السريع */
     .search-container {
       max-width: 600px;
       margin: 15px auto;
@@ -250,7 +249,7 @@
       z-index: 2;
     }
 
-    .badge-try {
+    .badge-usd {
       background-color: var(--primary);
       color: #0f172a;
       padding: 4px 10px;
@@ -258,6 +257,7 @@
       font-weight: bold;
       font-size: 0.85rem;
       box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+      direction: ltr;
     }
 
     .badge-syp {
@@ -350,7 +350,6 @@
       font-size: 1.1rem;
     }
 
-    /* شريط السلة ومعلومات الزبون */
     .cart-bar {
       position: fixed;
       bottom: 0;
@@ -474,7 +473,7 @@
 
   <div class="top-actions">
     <button class="theme-toggle-btn" onclick="toggleTheme()">
-      <i class="fas fa-moon" id="theme-icon"></i> <span id="theme-text">المظهر</span>
+      <i class="fas fa-moon" id="theme-icon"></i> <span id="theme-text">ليلي</span>
     </button>
     <button class="refresh-btn" onclick="loadMenu(true)">
       <i class="fas fa-sync-alt"></i> تحديث القائمة
@@ -491,7 +490,6 @@
     </div>
   </header>
 
-  <!-- شريط البحث الفوري -->
   <div class="search-container">
     <input type="text" id="search-box" class="search-input" placeholder="ابحث عن وجبة أو صنف معين..." oninput="handleSearch()">
   </div>
@@ -534,7 +532,7 @@
     <div class="cart-footer-row">
       <div class="cart-info">
         <span id="cart-count-text" class="cart-count">الطلب: 0 عنصر</span>
-        <span id="cart-total-text" class="cart-total">المجموع: 0 TL / 0 SYR</span>
+        <span id="cart-total-text" class="cart-total">المجموع: $0 / 0 SYR</span>
       </div>
       <a href="#" id="whatsapp-order-btn" class="send-whatsapp-btn" target="_blank">
         <i class="fab fa-whatsapp"></i> إرسال الطلب
@@ -622,12 +620,13 @@
             item[h] = values[idx] || '';
           });
 
-          const priceTryNum = parseFloat((item.price_try || item.price || '0').toString().replace(/[^0-9.]/g, '')) || 0;
+          const priceUsdNum = parseFloat((item.price_usd || item.price_try || item.price || '0').toString().replace(/[^0-9.]/g, '')) || 0;
           const priceSNum = parseFloat((item.price_syr || item.price_s || item.price_syp || '0').toString().replace(/[^0-9.]/g, '')) || 0;
           
           const availValue = (item.available || item['التوفر'] || 'متوفر').toString().trim().toLowerCase();
           let isAvailable = !(availValue.includes('غير') || availValue === 'no' || availValue === '0');
 
+          // إعادة كل الأصناف لتصبح متوفرة تلقائياً بعد الساعة 12 ليلاً (من 00:00 إلى 06:00 صباحاً)
           const currentHour = new Date().getHours();
           if (currentHour >= 0 && currentHour < 6) {
             isAvailable = true;
@@ -635,7 +634,7 @@
 
           return {
             title: item.title || item['عنوان'] || '',
-            price_try: priceTryNum,
+            price_usd: priceUsdNum,
             price_s: priceSNum,
             category: item.category || 'shawarma-meals',
             description: item.description || '',
@@ -668,7 +667,7 @@
             <div class="card-img-container">
               <img src="${imagePath}" alt="${item.title}" class="card-img" onerror="this.src='images/default.jpg'">
               <div class="price-badges">
-                <span class="badge-try">${item.price_try} TL</span>
+                <span class="badge-usd">$${item.price_usd}</span>
                 <span class="badge-syp">${item.price_s} SYR</span>
               </div>
             </div>
@@ -748,7 +747,7 @@
       cartBar.classList.add('active');
 
       let totalItems = 0;
-      let totalTry = 0;
+      let totalUsd = 0;
       let totalSyp = 0;
       let messageLines = ["مرحبا، أرغب بتسجيل الطلب التالي:\n"];
 
@@ -758,16 +757,22 @@
 
       cartItems.forEach(cartItem => {
         const { item, qty } = cartItem;
+        const itemUsdTotal = Number((item.price_usd * qty).toFixed(2));
+        const itemSypTotal = Number((item.price_s * qty).toFixed(2));
+        
         totalItems += qty;
-        totalTry += item.price_try * qty;
-        totalSyp += item.price_s * qty;
-        messageLines.push(`• ${item.title} (العدد: ${qty}) - ${item.price_try * qty} TL / ${item.price_s * qty} SYR`);
+        totalUsd += itemUsdTotal;
+        totalSyp += itemSypTotal;
+        messageLines.push(`• ${item.title} (العدد: ${qty}) - $${itemUsdTotal} / ${itemSypTotal} SYR`);
       });
 
-      messageLines.push(`\n📌 الإجمالي الكلي: ${totalTry} TL / ${totalSyp} SYR`);
+      totalUsd = Number(totalUsd.toFixed(2));
+      totalSyp = Number(totalSyp.toFixed(2));
+
+      messageLines.push(`\n📌 الإجمالي الكلي: $${totalUsd} / ${totalSyp} SYR`);
 
       cartCountText.innerText = `الطلب: ${totalItems} عناصر`;
-      cartTotalText.innerText = `المجموع: ${totalTry} TL / ${totalSyp} SYR`;
+      cartTotalText.innerText = `المجموع: $${totalUsd} / ${totalSyp} SYR`;
 
       const whatsappText = encodeURIComponent(messageLines.join('\n'));
       whatsappBtn.href = `https://wa.me/${restaurantPhoneNumber}?text=${whatsappText}`;
@@ -782,7 +787,6 @@
         }
       }
 
-      // تفريغ مربع البحث عند تغيير القسم
       document.getElementById('search-box').value = '';
 
       if (category === 'all') {
@@ -798,7 +802,7 @@
             return cat.includes('western-sand') || (cat.includes('west') && cat.includes('sand'));
           } else if (category === 'shawarma-meals') {
             return cat.includes('shawarma-meal') || (cat.includes('shawarma') && cat.includes('meal'));
-          } else if (category === `western-meals`) {
+          } else if (category === 'western-meals') {
             return cat.includes('western-meal') || (cat.includes('west') && cat.includes('meal'));
           } else if (category === 'grilled-chicken') {
             return cat.includes('grilled') || cat.includes('chicken') || cat.includes('فروج') || cat.includes('مشوي');
@@ -845,7 +849,6 @@
       }
     }
 
-    // استعادة الثيم المحفوظ عند فتح الصفحة
     document.addEventListener('DOMContentLoaded', () => {
       const savedTheme = localStorage.getItem('alZainTheme') || 'dark';
       document.documentElement.setAttribute('data-theme', savedTheme);
